@@ -1,99 +1,303 @@
-// ── POKEMON GAME HTML & CSS (shared across all levels) ──────────────
+/*
+  Pokemon Kiddy Ding — character map (download font from dafont.com/pokemon-kiddy-ding.font)
+  Place "Pokemon Kiddy Ding.ttf" in the project folder.
+  Each letter shows a different Pokemon icon (dingbat font).
+  Charmander line: we use 'q' → Charmander, 'Q' → Charmeleon, 'Z' → Charizard
+  Adjust these chars by opening the .ttf in Windows Font Viewer (Character Map) if needed.
+*/
+
+// ── SHARED GAME TEMPLATE ──────────────────────────────────────────
 const POKE_HTML = `
 <div class="poke-wrap">
   <div class="poke-card">
-    <img id="poke-img" src="https://img.pokemondb.net/sprites/home/normal/charmander.png" alt="Pokemon">
+    <div id="poke-char" class="poke-char">q</div>
     <div id="poke-name">Charmander</div>
     <div id="poke-stage">Stage 1 of 3</div>
-    <div class="bar-wrap">
-      <div id="hp-bar"></div>
-    </div>
+    <div class="bar-wrap"><div id="hp-bar"></div></div>
     <div id="hp-text">20 / 100 HP</div>
     <button id="feed-btn">Feed Pokemon</button>
     <div id="status-msg"></div>
   </div>
 </div>`;
 
+// NOTE: @font-face path is relative to the pokemon.html page (file:// base)
 const POKE_CSS = `
-body{font-family:sans-serif;margin:0;padding:20px;background:#FFF1F2;display:flex;justify-content:center;align-items:flex-start;min-height:100%;box-sizing:border-box}
-.poke-wrap{display:flex;justify-content:center;width:100%}
-.poke-card{background:#fff;border-radius:20px;padding:24px 28px;text-align:center;width:240px;border:2px solid #FECDD3;box-shadow:0 4px 20px rgba(225,29,72,.08)}
-img{width:100px;height:100px;object-fit:contain;transition:all .3s}
-#poke-name{font-size:20px;font-weight:700;margin:8px 0 2px;color:#111}
-#poke-stage{font-size:11px;color:#9CA3AF;margin-bottom:10px}
-.bar-wrap{background:#F3F4F6;border-radius:99px;height:14px;overflow:hidden;margin-bottom:6px}
-#hp-bar{width:20%;height:100%;background:#22C55E;transition:width .4s,background .4s;border-radius:99px}
-#hp-text{font-size:12px;color:#6B7280;margin-bottom:14px}
-#feed-btn{padding:10px 24px;background:#E11D48;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 #9F1239;transition:all .1s;font-family:sans-serif}
-#feed-btn:active{transform:translateY(2px);box-shadow:none}
-#status-msg{margin-top:10px;font-size:12px;font-weight:600;color:#E11D48;min-height:18px}`;
+@font-face {
+  font-family: 'PokemonKiddyDing';
+  src: url('Pokemon Kiddy Ding.ttf') format('truetype');
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: #FFF1F2;
+  display: flex; justify-content: center;
+  padding: 20px; min-height: 100vh;
+}
+.poke-wrap { display: flex; justify-content: center; align-items: flex-start; width: 100%; }
+.poke-card {
+  background: #fff; border-radius: 20px;
+  padding: 24px 28px; text-align: center; width: 240px;
+  border: 2px solid #FECDD3;
+  box-shadow: 0 4px 20px rgba(227,0,11,.1);
+}
+/* Pokeball stripe at top of card */
+.poke-card::before {
+  content: ''; display: block;
+  height: 6px; margin: -24px -28px 20px;
+  background: linear-gradient(#E3000B 50%, #fff 50%);
+  border-radius: 18px 18px 0 0;
+  border-bottom: 2px solid #111;
+}
+
+/* The Pokemon font character display */
+.poke-char {
+  font-family: 'PokemonKiddyDing', serif;
+  font-size: 90px; line-height: 1;
+  color: #E3000B;
+  margin-bottom: 8px;
+  transition: all .3s;
+  display: block;
+  min-height: 90px;
+}
+
+#poke-name { font-size: 20px; font-weight: 700; margin-bottom: 2px; color: #111; }
+#poke-stage { font-size: 11px; color: #9CA3AF; margin-bottom: 10px; }
+.bar-wrap { background: #F3F4F6; border-radius: 99px; height: 14px; overflow: hidden; margin-bottom: 6px; }
+#hp-bar { width: 20%; height: 100%; background: #22C55E; transition: width .4s, background .4s; border-radius: 99px; }
+#hp-text { font-size: 12px; color: #6B7280; margin-bottom: 14px; }
+#feed-btn {
+  padding: 10px 24px; background: #E3000B; color: #fff;
+  border: none; border-radius: 8px; font-size: 14px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 3px 0 #9F0008;
+  transition: all .1s; font-family: 'Inter', sans-serif;
+}
+#feed-btn:hover { background: #B0000A; }
+#feed-btn:active { transform: translateY(2px); box-shadow: none; }
+#status-msg { margin-top: 10px; font-size: 12px; font-weight: 600; color: #E3000B; min-height: 18px; }`;
 
 // ── POKEMON LEVELS ────────────────────────────────────────────────
 const POKE_LEVELS = [
 {
-  id:1, title:"Select & Listen", subtitle:"Wire up the Feed button",
-  badge:"Poke Level 1", goal:"Select the button and make it show an alert when clicked.",
-  rules:["Select feed-btn by ID","Add a click event listener","Alert 'Yum!' when clicked"],
-  hints:[{l:"Select button",c:"document.getElementById('feed-btn')"},{l:"Add click",c:"el.addEventListener('click', fn)"}],
-  blanks:[
-    {id:"b1",before:"const btn = document.",after:"('feed-btn');",ans:"getElementById",size:"md",ph:"method"},
-    {id:"b2",before:"\nbtn.addEventListener('",after:"', () => {\n  alert('Yum!');\n});",ans:"click",size:"sm",ph:"event"}
+  id: 1,
+  title: "Select & Listen",
+  subtitle: "Wire up the Feed button",
+  badge: "Poke · Level 1",
+  goal: "Select the feed button by ID and make it alert 'Yum!' when clicked.",
+  rules: [
+    "Use getElementById to grab #feed-btn",
+    "Add a 'click' event listener to it",
+    "Inside the listener, call alert('Yum!')"
   ],
-  solution:`const btn = document.getElementById('feed-btn');\nbtn.addEventListener('click', () => {\n  alert('Yum!');\n});`
+  hints: [
+    { l: "Select by ID", c: "document.getElementById('feed-btn')" },
+    { l: "Add click listener", c: "btn.addEventListener('click', () => { ... });" }
+  ],
+  blanks: [
+    { id:"b1", before:"const btn = document.", after:"('feed-btn');", ans:"getElementById", size:"md", ph:"method name" },
+    { id:"b2", before:"\nbtn.addEventListener('", after:"', () => {\n  alert('Yum!');\n});", ans:"click", size:"sm", ph:"event type" }
+  ],
+  solution:
+`const btn = document.getElementById('feed-btn');
+btn.addEventListener('click', () => {
+  alert('Yum!');
+});`
 },
 {
-  id:2, title:"Update HP Text", subtitle:"Show the current health points",
-  badge:"Poke Level 2", goal:"Each click adds 10 HP and updates the text display.",
-  rules:["hp starts at 20","Add 10 each click","Update #hp-text with new hp"],
-  hints:[{l:"Add to variable",c:"hp += 10;"},{l:"Update text",c:"el.innerText = hp + ' / 100 HP';"}],
-  blanks:[
-    {id:"b1",before:"let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp +=",after:";",ans:"10",size:"sm",ph:"number"},
-    {id:"b2",before:"\n    hpText.",after:" = hp + ' / 100 HP';\n  }\n});",ans:"innerText",size:"sm",ph:"property"}
+  id: 2,
+  title: "Update HP Text",
+  subtitle: "Show current health points as text",
+  badge: "Poke · Level 2",
+  goal: "Each Feed click adds 10 HP and updates the #hp-text display.",
+  rules: [
+    "hp starts at 20, max is 100",
+    "Add 10 to hp on each click",
+    "Set hp-text innerText to show new HP"
   ],
-  solution:`let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n  }\n});`
+  hints: [
+    { l: "Increment variable", c: "hp += 10;" },
+    { l: "Update display text", c: "el.innerText = hp + ' / 100 HP';" }
+  ],
+  blanks: [
+    { id:"b1", before:"let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp +=", after:";", ans:"10", size:"sm", ph:"amount" },
+    { id:"b2", before:"\n    hpText.", after:" = hp + ' / 100 HP';\n  }\n});", ans:"innerText", size:"sm", ph:"property" }
+  ],
+  solution:
+`let hp = 20;
+const btn    = document.getElementById('feed-btn');
+const hpText = document.getElementById('hp-text');
+
+btn.addEventListener('click', () => {
+  if (hp < 100) {
+    hp += 10;
+    hpText.innerText = hp + ' / 100 HP';
+  }
+});`
 },
 {
-  id:3, title:"Health Bar Width", subtitle:"Animate the HP bar visually",
-  badge:"Poke Level 3", goal:"Update the health bar width so it grows with each feed.",
-  rules:["hp / 100 gives the percentage","Set bar width as hp + '%'","Watch the green bar grow"],
-  hints:[{l:"Set width",c:"el.style.width = hp + '%';"},{l:"Percentage",c:"(hp / 100 * 100) + '%'"}],
-  blanks:[
-    {id:"b1",before:"let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\nconst hpBar  = document.getElementById('hp-bar');\n\nhpBar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n    hpBar.style.",after:" = hp + '%';\n  }\n});",ans:"width",size:"sm",ph:"style prop"}
+  id: 3,
+  title: "Animate the HP Bar",
+  subtitle: "Make the health bar grow visually",
+  badge: "Poke · Level 3",
+  goal: "Update the #hp-bar width so it grows to match the current HP percentage.",
+  rules: [
+    "hp is a percentage (20 = 20%)",
+    "Set bar width with style.width = hp + '%'",
+    "Watch the red bar fill up as you feed"
   ],
-  solution:`let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\nconst hpBar  = document.getElementById('hp-bar');\n\nhpBar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n    hpBar.style.width = hp + '%';\n  }\n});`
+  hints: [
+    { l: "Set element width", c: "el.style.width = hp + '%';" },
+    { l: "Style property name", c: "element.style.width" }
+  ],
+  blanks: [
+    { id:"b1", before:"let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\nconst hpBar  = document.getElementById('hp-bar');\nhpBar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n    hpBar.style.", after:" = hp + '%';\n  }\n});", ans:"width", size:"sm", ph:"style property" }
+  ],
+  solution:
+`let hp = 20;
+const btn    = document.getElementById('feed-btn');
+const hpText = document.getElementById('hp-text');
+const hpBar  = document.getElementById('hp-bar');
+hpBar.style.width = '20%';
+
+btn.addEventListener('click', () => {
+  if (hp < 100) {
+    hp += 10;
+    hpText.innerText = hp + ' / 100 HP';
+    hpBar.style.width = hp + '%';
+  }
+});`
 },
 {
-  id:4, title:"Evolution Check", subtitle:"Detect the evolution threshold",
-  badge:"Poke Level 4", goal:"When HP hits 60, change the name to Charmeleon.",
-  rules:["Use an if statement to check hp === 60","Change #poke-name innerText","Show a status message too"],
-  hints:[{l:"Check hp",c:"if (hp === 60) { ... }"},{l:"Change name",c:"name.innerText = 'Charmeleon';"}],
-  blanks:[
-    {id:"b1",before:"let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\nconst hpBar  = document.getElementById('hp-bar');\nconst name   = document.getElementById('poke-name');\nconst stage  = document.getElementById('poke-stage');\nconst status = document.getElementById('status-msg');\n\nhpBar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n    hpBar.style.width = hp + '%';\n\n    if (hp ===",after:") {",ans:"60",size:"sm",ph:"number"},
-    {id:"b2",before:"\n      name.",after:" = 'Charmeleon';",ans:"innerText",size:"sm",ph:"property"},
-    {id:"b3",before:"\n      stage.innerText = 'Stage 2 of 3';\n      status.",after:" = 'Evolving...';\n    }\n  }\n});",ans:"innerText",size:"sm",ph:"property"}
+  id: 4,
+  title: "Detect Evolution",
+  subtitle: "Check HP threshold with if/else",
+  badge: "Poke · Level 4",
+  goal: "When HP reaches 60, change the Pokemon name to Charmeleon.",
+  rules: [
+    "Use if (hp === 60) to detect the threshold",
+    "Set #poke-name innerText to 'Charmeleon'",
+    "Also update #poke-stage to 'Stage 2 of 3'"
   ],
-  solution:`let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\nconst hpBar  = document.getElementById('hp-bar');\nconst name   = document.getElementById('poke-name');\nconst stage  = document.getElementById('poke-stage');\nconst status = document.getElementById('status-msg');\n\nhpBar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n    hpBar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon';\n      stage.innerText = 'Stage 2 of 3';\n      status.innerText = 'Evolving...';\n    }\n  }\n});`
+  hints: [
+    { l: "Check a value", c: "if (hp === 60) { ... }" },
+    { l: "Change name text", c: "name.innerText = 'Charmeleon';" }
+  ],
+  blanks: [
+    { id:"b1", before:"let hp = 20;\nconst btn    = document.getElementById('feed-btn');\nconst hpText = document.getElementById('hp-text');\nconst hpBar  = document.getElementById('hp-bar');\nconst name   = document.getElementById('poke-name');\nconst stage  = document.getElementById('poke-stage');\nhpBar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    hpText.innerText = hp + ' / 100 HP';\n    hpBar.style.width = hp + '%';\n    if (hp ===", after:") {", ans:"60", size:"sm", ph:"HP value" },
+    { id:"b2", before:"\n      name.", after:" = 'Charmeleon';\n      stage.innerText = 'Stage 2 of 3';\n    }\n  }\n});", ans:"innerText", size:"sm", ph:"property" }
+  ],
+  solution:
+`let hp = 20;
+const btn    = document.getElementById('feed-btn');
+const hpText = document.getElementById('hp-text');
+const hpBar  = document.getElementById('hp-bar');
+const name   = document.getElementById('poke-name');
+const stage  = document.getElementById('poke-stage');
+hpBar.style.width = '20%';
+
+btn.addEventListener('click', () => {
+  if (hp < 100) {
+    hp += 10;
+    hpText.innerText = hp + ' / 100 HP';
+    hpBar.style.width = hp + '%';
+    if (hp === 60) {
+      name.innerText = 'Charmeleon';
+      stage.innerText = 'Stage 2 of 3';
+    }
+  }
+});`
 },
 {
-  id:5, title:"Change the Image", subtitle:"Swap the Pokemon sprite on evolution",
-  badge:"Poke Level 5", goal:"Change the image src when the Pokemon evolves.",
-  rules:["img.src sets the image URL","Change at hp===60 to Charmeleon","Change at hp===100 to Charizard"],
-  hints:[{l:"Change image",c:"img.src = 'url';"},{l:"Pokemon DB URL pattern",c:"pokemondb.net/sprites/home/normal/NAME.png"}],
-  blanks:[
-    {id:"b1",before:"let hp = 20;\nconst btn  = document.getElementById('feed-btn');\nconst txt  = document.getElementById('hp-text');\nconst bar  = document.getElementById('hp-bar');\nconst name = document.getElementById('poke-name');\nconst img  = document.getElementById('poke-img');\nbar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    txt.innerText = hp + ' / 100 HP';\n    bar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon';\n      img.",after:" = 'https://img.pokemondb.net/sprites/home/normal/charmeleon.png';",ans:"src",size:"sm",ph:"attribute"},
-    {id:"b2",before:"\n    } else if (hp === 100) {\n      name.innerText = 'Charizard';\n      img.src = 'https://img.pokemondb.net/sprites/home/normal/charizard.png';\n      bar.style.",after:" = '#F97316';\n    }\n  }\n});",ans:"background",size:"md",ph:"style prop"}
+  id: 5,
+  title: "Swap the Character",
+  subtitle: "Change the font character on evolution",
+  badge: "Poke · Level 5",
+  goal: "Change the Pokemon Kiddy Ding character at 60 HP (Charmeleon) and 100 HP (Charizard).",
+  rules: [
+    "#poke-char uses the Pokemon Kiddy Ding font",
+    "Changing its innerText swaps the Pokemon sprite",
+    "At 60 HP → 'Q', at 100 HP → 'Z' (check font map)"
   ],
-  solution:`let hp = 20;\nconst btn  = document.getElementById('feed-btn');\nconst txt  = document.getElementById('hp-text');\nconst bar  = document.getElementById('hp-bar');\nconst name = document.getElementById('poke-name');\nconst img  = document.getElementById('poke-img');\nbar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    txt.innerText = hp + ' / 100 HP';\n    bar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon';\n      img.src = 'https://img.pokemondb.net/sprites/home/normal/charmeleon.png';\n    } else if (hp === 100) {\n      name.innerText = 'Charizard';\n      img.src = 'https://img.pokemondb.net/sprites/home/normal/charizard.png';\n      bar.style.background = '#F97316';\n    }\n  }\n});`
+  hints: [
+    { l: "Change font character", c: "char.innerText = 'Q';" },
+    { l: "Charizard character", c: "char.innerText = 'Z';" }
+  ],
+  blanks: [
+    { id:"b1", before:"let hp = 20;\nconst btn   = document.getElementById('feed-btn');\nconst txt   = document.getElementById('hp-text');\nconst bar   = document.getElementById('hp-bar');\nconst name  = document.getElementById('poke-name');\nconst stage = document.getElementById('poke-stage');\nconst char  = document.getElementById('poke-char');\nbar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    txt.innerText = hp + ' / 100 HP';\n    bar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon';\n      stage.innerText = 'Stage 2 of 3';\n      char.", after:" = 'Q';", ans:"innerText", size:"sm", ph:"property" },
+    { id:"b2", before:"\n    } else if (hp === 100) {\n      name.innerText = 'Charizard';\n      stage.innerText = 'Stage 3 of 3';\n      char.innerText = 'Z';\n      bar.style.", after:" = '#F97316';\n    }\n  }\n});", ans:"background", size:"md", ph:"style property" }
+  ],
+  solution:
+`let hp = 20;
+const btn   = document.getElementById('feed-btn');
+const txt   = document.getElementById('hp-text');
+const bar   = document.getElementById('hp-bar');
+const name  = document.getElementById('poke-name');
+const stage = document.getElementById('poke-stage');
+const char  = document.getElementById('poke-char');
+bar.style.width = '20%';
+
+btn.addEventListener('click', () => {
+  if (hp < 100) {
+    hp += 10;
+    txt.innerText = hp + ' / 100 HP';
+    bar.style.width = hp + '%';
+    if (hp === 60) {
+      name.innerText = 'Charmeleon';
+      stage.innerText = 'Stage 2 of 3';
+      char.innerText = 'Q';
+    } else if (hp === 100) {
+      name.innerText = 'Charizard';
+      stage.innerText = 'Stage 3 of 3';
+      char.innerText = 'Z';
+      bar.style.background = '#F97316';
+    }
+  }
+});`
 },
 {
-  id:6, title:"Full Game + Popup", subtitle:"Add the evolution popup notification",
-  badge:"Poke Level 6 · Master", goal:"Trigger the evolution popup with image, name, and message on evolution.",
-  rules:["Call showEvoPopup(name, img, msg) on evolution","showEvoPopup is already defined in the page","Build the full game combining all previous steps"],
-  hints:[{l:"Call popup at 60 HP",c:"showEvoPopup('Charmeleon', charmeleon_url, 'msg')"},{l:"Call popup at 100 HP",c:"showEvoPopup('Charizard', charizard_url, 'msg')"}],
-  blanks:[
-    {id:"b1",before:"let hp = 20;\nconst IMGS = {\n  charmander: 'https://img.pokemondb.net/sprites/home/normal/charmander.png',\n  charmeleon: 'https://img.pokemondb.net/sprites/home/normal/charmeleon.png',\n  charizard:  'https://img.pokemondb.net/sprites/home/normal/charizard.png'\n};\nconst btn  = document.getElementById('feed-btn');\nconst txt  = document.getElementById('hp-text');\nconst bar  = document.getElementById('hp-bar');\nconst name = document.getElementById('poke-name');\nconst img  = document.getElementById('poke-img');\nconst stg  = document.getElementById('poke-stage');\nbar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    txt.innerText = hp + ' / 100 HP';\n    bar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon'; stg.innerText = 'Stage 2 of 3';\n      img.src = IMGS.charmeleon;\n      ",after:"('Charmeleon', IMGS.charmeleon, 'Charmeleon appeared!');",ans:"showEvoPopup",size:"lg",ph:"function name"},
-    {id:"b2",before:"\n    } else if (hp === 100) {\n      name.innerText = 'Charizard'; stg.innerText = 'Stage 3 of 3';\n      img.src = IMGS.charizard; bar.style.background = '#F97316';\n      ",after:"('Charizard', IMGS.charizard, 'Fully evolved! Maximum power!');\n    }\n  }\n});",ans:"showEvoPopup",size:"lg",ph:"function name"}
+  id: 6,
+  title: "Full Game + Evolution Popup",
+  subtitle: "Call showEvoPopup() on each evolution",
+  badge: "Poke · Level 6 · Master",
+  goal: "Complete the full game and trigger the evolution popup at 60 HP and 100 HP.",
+  rules: [
+    "showEvoPopup(name, char, msg) is already defined",
+    "Call it when hp === 60 with Charmeleon data",
+    "Call it when hp === 100 with Charizard data"
   ],
-  solution:`let hp = 20;\nconst IMGS = {\n  charmander: 'https://img.pokemondb.net/sprites/home/normal/charmander.png',\n  charmeleon: 'https://img.pokemondb.net/sprites/home/normal/charmeleon.png',\n  charizard:  'https://img.pokemondb.net/sprites/home/normal/charizard.png'\n};\nconst btn  = document.getElementById('feed-btn');\nconst txt  = document.getElementById('hp-text');\nconst bar  = document.getElementById('hp-bar');\nconst name = document.getElementById('poke-name');\nconst img  = document.getElementById('poke-img');\nconst stg  = document.getElementById('poke-stage');\nbar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    txt.innerText = hp + ' / 100 HP';\n    bar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon'; stg.innerText = 'Stage 2 of 3';\n      img.src = IMGS.charmeleon;\n      showEvoPopup('Charmeleon', IMGS.charmeleon, 'Charmeleon appeared!');\n    } else if (hp === 100) {\n      name.innerText = 'Charizard'; stg.innerText = 'Stage 3 of 3';\n      img.src = IMGS.charizard; bar.style.background = '#F97316';\n      showEvoPopup('Charizard', IMGS.charizard, 'Fully evolved! Maximum power!');\n    }\n  }\n});`
+  hints: [
+    { l: "Trigger evolution popup", c: "showEvoPopup('Charmeleon', 'Q', 'message');" },
+    { l: "Charizard popup", c: "showEvoPopup('Charizard', 'Z', 'message');" }
+  ],
+  blanks: [
+    { id:"b1", before:"let hp = 20;\nconst btn   = document.getElementById('feed-btn');\nconst txt   = document.getElementById('hp-text');\nconst bar   = document.getElementById('hp-bar');\nconst name  = document.getElementById('poke-name');\nconst stage = document.getElementById('poke-stage');\nconst char  = document.getElementById('poke-char');\nbar.style.width = '20%';\n\nbtn.addEventListener('click', () => {\n  if (hp < 100) {\n    hp += 10;\n    txt.innerText = hp + ' / 100 HP';\n    bar.style.width = hp + '%';\n    if (hp === 60) {\n      name.innerText = 'Charmeleon'; stage.innerText = 'Stage 2 of 3';\n      char.innerText = 'Q';\n      ", after:"('Charmeleon', 'Q', 'Charmeleon appeared!');", ans:"showEvoPopup", size:"lg", ph:"function name" },
+    { id:"b2", before:"\n    } else if (hp === 100) {\n      name.innerText = 'Charizard'; stage.innerText = 'Stage 3 of 3';\n      char.innerText = 'Z'; bar.style.background = '#F97316';\n      ", after:"('Charizard', 'Z', 'Maximum power! Charizard!!');\n    }\n  }\n});", ans:"showEvoPopup", size:"lg", ph:"function name" }
+  ],
+  solution:
+`let hp = 20;
+const btn   = document.getElementById('feed-btn');
+const txt   = document.getElementById('hp-text');
+const bar   = document.getElementById('hp-bar');
+const name  = document.getElementById('poke-name');
+const stage = document.getElementById('poke-stage');
+const char  = document.getElementById('poke-char');
+bar.style.width = '20%';
+
+btn.addEventListener('click', () => {
+  if (hp < 100) {
+    hp += 10;
+    txt.innerText = hp + ' / 100 HP';
+    bar.style.width = hp + '%';
+    if (hp === 60) {
+      name.innerText = 'Charmeleon'; stage.innerText = 'Stage 2 of 3';
+      char.innerText = 'Q';
+      showEvoPopup('Charmeleon', 'Q', 'Charmeleon appeared!');
+    } else if (hp === 100) {
+      name.innerText = 'Charizard'; stage.innerText = 'Stage 3 of 3';
+      char.innerText = 'Z'; bar.style.background = '#F97316';
+      showEvoPopup('Charizard', 'Z', 'Maximum power! Charizard!!');
+    }
+  }
+});`
 }
 ];

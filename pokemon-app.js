@@ -4,60 +4,72 @@ const MAX_ATT = 3;
 let done = JSON.parse(localStorage.getItem('pq_done') || '[]');
 
 // ── REFS ──────────────────────────────────────────────────────────
-const levelBtns  = document.querySelectorAll('.level-btn');
-const panelHead  = document.getElementById('panel-head');
-const panelBody  = document.getElementById('panel-body');
-const runBtn     = document.getElementById('run-btn');
-const iframe     = document.getElementById('output-iframe');
-const toast      = document.getElementById('toast');
-const solOverlay = document.getElementById('sol-overlay');
-const solCode    = document.getElementById('sol-code');
-const successBan = document.getElementById('success-banner');
-const nextBtn    = document.getElementById('next-btn');
-const closeBan   = document.getElementById('close-banner');
-const progressBar= document.getElementById('progress-bar');
-const evoPopup   = document.getElementById('evo-popup');
+const levelBtns   = document.querySelectorAll('.level-btn');
+const panelHead   = document.getElementById('panel-head');
+const panelBody   = document.getElementById('panel-body');
+const runBtn      = document.getElementById('run-btn');
+const outputIframe= document.getElementById('output-iframe');
+const toastEl     = document.getElementById('toast');
+const solOverlay  = document.getElementById('sol-overlay');
+const solCode     = document.getElementById('sol-code');
+const successBan  = document.getElementById('success-banner');
+const nextBtn     = document.getElementById('next-btn');
+const closeBan    = document.getElementById('close-banner');
+const progressBar = document.getElementById('progress-bar');
 
 // ── INIT ──────────────────────────────────────────────────────────
-loadLevel(0);
+window.addEventListener('DOMContentLoaded', () => loadLevel(0));
 
 // ── LEVEL BUTTONS ─────────────────────────────────────────────────
 levelBtns.forEach((btn, i) => {
   btn.addEventListener('click', () => {
-    if (btn.classList.contains('locked')) { showToast('Finish the previous level!', 'err'); return; }
+    if (btn.classList.contains('locked')) {
+      showToast('Complete the previous level first!', 'err');
+      return;
+    }
     loadLevel(i);
   });
 });
 
 // ── LOAD LEVEL ────────────────────────────────────────────────────
 function loadLevel(idx) {
-  cur = idx; attempts = 0;
+  cur = idx;
+  attempts = 0;
   const lvl = POKE_LEVELS[idx];
 
+  // Update level buttons
   levelBtns.forEach((b, i) => {
     b.classList.toggle('active', i === idx);
-    const unlocked = i === 0 || done.includes(i - 1);
-    b.classList.toggle('locked', !unlocked && i !== idx);
+    const unlocked = i === 0 || done.includes(i - 1) || i <= idx;
+    b.classList.toggle('locked', !unlocked);
   });
 
   progressBar.style.width = ((done.length / POKE_LEVELS.length) * 100) + '%';
   successBan.classList.remove('open');
+
   renderInfo(lvl);
   renderJS(lvl);
-  setTimeout(() => renderPreview(lvl, false), 60);
+
+  // Show base HTML/CSS preview (no JS yet)
+  setTimeout(() => renderPreview(lvl, false), 80);
 }
 
-// ── RENDER INFO ───────────────────────────────────────────────────
+// ── RENDER INFO PANEL ─────────────────────────────────────────────
 function renderInfo(lvl) {
   panelHead.innerHTML = `
     <div class="level-badge">${lvl.badge}</div>
     <div class="level-title">${lvl.title}</div>
     <div class="level-subtitle">${lvl.subtitle}</div>`;
 
-  const rulesHtml = lvl.rules.map((r,i) => `
-    <div class="rule-item"><div class="rule-dot">${i+1}</div><span>${r}</span></div>`).join('');
+  const rulesHtml = lvl.rules.map((r, i) => `
+    <div class="rule-item">
+      <div class="rule-dot">${i + 1}</div>
+      <span>${r}</span>
+    </div>`).join('');
+
   const hintsHtml = lvl.hints.map(h => `
-    <div class="hint-label">${h.l}</div><div class="hint-code">${esc(h.c)}</div>`).join('');
+    <div class="hint-label">${h.l}</div>
+    <div class="hint-code">${esc(h.c)}</div>`).join('');
 
   panelBody.innerHTML = `
     <div class="info-section">
@@ -73,7 +85,7 @@ function renderInfo(lvl) {
       <div class="info-sec-body">${hintsHtml}</div>
     </div>
     <div class="attempt-row">
-      <span>Attempts</span>
+      <span>Attempts used</span>
       <div class="attempt-dots">
         <div class="adot" id="d0"></div>
         <div class="adot" id="d1"></div>
@@ -81,6 +93,7 @@ function renderInfo(lvl) {
       </div>
     </div>
     <button id="sol-btn" onclick="openSol()">View Solution</button>`;
+
   updateDots();
 }
 
@@ -93,116 +106,208 @@ function updateDots() {
   if (s) s.style.display = attempts >= MAX_ATT ? 'block' : 'none';
 }
 
-// ── RENDER JS ─────────────────────────────────────────────────────
+// ── RENDER JS TAB ─────────────────────────────────────────────────
 function renderJS(lvl) {
-  let out = '<div class="code-view">';
+  let html = '<div class="code-view">';
   lvl.blanks.forEach(b => {
-    out += `<span>${hlJS(b.before)}</span>`;
-    out += `<input class="blank ${b.size||'md'}" id="${b.id}" placeholder="${b.ph}" autocomplete="off" spellcheck="false">`;
-    out += `<span>${hlJS(b.after)}</span>`;
+    html += `<span>${hlJS(b.before)}</span>`;
+    html += `<input class="blank ${b.size || 'md'}" id="${b.id}" placeholder="${b.ph}" autocomplete="off" spellcheck="false">`;
+    html += `<span>${hlJS(b.after)}</span>`;
   });
-  out += '</div>';
-  document.getElementById('pane-js').innerHTML = out;
+  html += '</div>';
+  document.getElementById('pane-js').innerHTML = html;
 }
 
-// ── RUN ───────────────────────────────────────────────────────────
+// ── RUN CODE ──────────────────────────────────────────────────────
 runBtn.addEventListener('click', () => {
   const lvl = POKE_LEVELS[cur];
-  let pass = true, firstFail = null;
+  let allPass = true;
+  let firstFail = null;
+
   lvl.blanks.forEach(b => {
     const el = document.getElementById(b.id);
     if (!el) return;
-    const ok = Array.isArray(b.ans) ? b.ans.includes(el.value.trim()) : el.value.trim() === b.ans;
-    el.classList.remove('correct','wrong');
+    const val = el.value.trim();
+    const ok  = Array.isArray(b.ans) ? b.ans.includes(val) : val === b.ans;
+    el.classList.remove('correct', 'wrong');
     el.classList.add(ok ? 'correct' : 'wrong');
-    if (!ok && !firstFail) { pass = false; firstFail = b; }
+    if (!ok && !firstFail) { allPass = false; firstFail = b; }
   });
-  if (pass) { renderPreview(lvl, true); markDone(); }
-  else {
-    attempts++; updateDots();
-    showToast(`"${firstFail.ph}" is wrong — try again!`, 'err');
-    if (attempts >= MAX_ATT) showToast('Solution unlocked!', 'warn');
+
+  if (allPass) {
+    renderPreview(lvl, true);
+    markDone();
+  } else {
+    attempts++;
+    updateDots();
+    showToast(`"${firstFail.ph}" is wrong — check the hints!`, 'err');
+    if (attempts >= MAX_ATT) showToast('3 attempts used — solution unlocked!', 'warn');
   }
 });
 
+// ── MARK COMPLETE ─────────────────────────────────────────────────
 function markDone() {
-  if (!done.includes(cur)) { done.push(cur); localStorage.setItem('pq_done', JSON.stringify(done)); }
+  if (!done.includes(cur)) {
+    done.push(cur);
+    localStorage.setItem('pq_done', JSON.stringify(done));
+  }
   progressBar.style.width = ((done.length / POKE_LEVELS.length) * 100) + '%';
-  showToast('Correct! Try it in the output!', 'ok');
+  showToast('Correct! Try the output on the right!', 'ok');
+
   if (cur < POKE_LEVELS.length - 1) {
     successBan.classList.add('open');
     successBan.querySelector('span').textContent =
-      `Pokemon Level ${cur + 1} done — ready for Level ${cur + 2}?`;
-    levelBtns.forEach((b, i) => { if (i <= cur + 1) b.classList.remove('locked'); });
+      `Level ${cur + 1} complete — ready for Level ${cur + 2}?`;
+    levelBtns.forEach((b, i) => {
+      if (i <= cur + 1) b.classList.remove('locked');
+    });
   } else {
-    showToast('All 6 Pokemon levels complete! Master Trainer!', 'ok');
+    successBan.classList.add('open');
+    successBan.querySelector('span').textContent = 'All 6 levels complete! You are a Pokemon DOM Master!';
   }
 }
 
-// ── PREVIEW ───────────────────────────────────────────────────────
+// ── RENDER PREVIEW ────────────────────────────────────────────────
+// The popup helper is injected so Level 6's showEvoPopup() works inside the iframe
 function renderPreview(lvl, withJS) {
-  const popupScript = `
-    function showEvoPopup(name, imgSrc, msg) {
-      const overlay = document.getElementById('evo-overlay');
-      document.getElementById('evo-pop-img').src = imgSrc;
-      document.getElementById('evo-pop-name').textContent = name;
-      document.getElementById('evo-pop-msg').textContent = msg;
-      overlay.style.display = 'flex';
-    }
-    document.addEventListener('click', e => {
-      if (e.target.id === 'evo-close-btn' || e.target.id === 'evo-overlay') {
-        document.getElementById('evo-overlay').style.display = 'none';
-      }
-    });`;
+
+  const popupHelper = `
+function showEvoPopup(pokeName, charKey, msg) {
+  var overlay = document.getElementById('evo-overlay');
+  document.getElementById('evo-pop-char').textContent = charKey;
+  document.getElementById('evo-pop-name').textContent = pokeName;
+  document.getElementById('evo-pop-msg').textContent  = msg;
+  overlay.style.display = 'flex';
+}
+document.addEventListener('click', function(e) {
+  if (e.target.id === 'evo-close-btn' || e.target.id === 'evo-overlay') {
+    document.getElementById('evo-overlay').style.display = 'none';
+  }
+});`;
+
+  // Get the absolute base path for the font so it loads correctly inside the iframe
+  const fontUrl = window.location.href.replace('pokemon.html', 'Pokemon%20Kiddy%20Ding.ttf');
+
+  const popupCSS = `
+@font-face {
+  font-family: 'PokemonKiddyDing';
+  src: url('${fontUrl}') format('truetype');
+}
+#evo-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.5); align-items: center;
+  justify-content: center; z-index: 999;
+}
+#evo-box {
+  background: #fff; border-radius: 18px; padding: 30px 36px;
+  text-align: center; border: 3px solid #E3000B;
+  max-width: 260px; width: 90%;
+  animation: popIn .3s cubic-bezier(.16,1,.3,1);
+  position: relative; overflow: hidden;
+}
+#evo-box::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+  background: #E3000B; z-index: -1;
+}
+#evo-box::after {
+  content: ''; position: absolute; top: calc(50% - 1px); left: 0; right: 0;
+  height: 2px; background: #111;
+}
+#evo-pop-char {
+  font-family: 'PokemonKiddyDing', serif;
+  font-size: 80px; line-height: 1; display: block;
+  color: #fff; margin-bottom: 4px;
+}
+#evo-pop-name {
+  font-size: 20px; font-weight: 800; color: #111;
+  margin: 14px 0 4px; font-family: 'Inter', sans-serif;
+}
+#evo-pop-msg {
+  font-size: 13px; color: #6B7280; margin-bottom: 16px;
+  font-family: 'Inter', sans-serif;
+}
+#evo-close-btn {
+  padding: 8px 22px; background: #E3000B; color: #fff;
+  border: none; border-radius: 7px; cursor: pointer;
+  font-size: 13px; font-weight: 700; font-family: 'Inter', sans-serif;
+}
+@keyframes popIn { from{transform:scale(.75);opacity:0} to{transform:scale(1);opacity:1} }`;
 
   const popupHTML = `
-    <div id="evo-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);align-items:center;justify-content:center;z-index:999">
-      <div style="background:#fff;border-radius:16px;padding:28px 36px;text-align:center;border:2px solid #FCD34D;max-width:260px;width:90%;animation:popIn .3s ease">
-        <img id="evo-pop-img" src="" alt="" style="width:90px;height:90px;object-fit:contain;animation:bounce .5s infinite alternate">
-        <div id="evo-pop-name" style="font-size:20px;font-weight:700;margin:10px 0 4px;color:#111"></div>
-        <div id="evo-pop-msg" style="font-size:13px;color:#6B7280;margin-bottom:14px"></div>
-        <button id="evo-close-btn" style="padding:8px 20px;background:#111;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600">Awesome!</button>
-      </div>
-    </div>
-    <style>
-      @keyframes popIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
-      @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
-    </style>`;
+<div id="evo-overlay">
+  <div id="evo-box">
+    <span id="evo-pop-char"></span>
+    <div id="evo-pop-name"></div>
+    <div id="evo-pop-msg"></div>
+    <button id="evo-close-btn">Awesome!</button>
+  </div>
+</div>`;
 
-  const d = iframe.contentDocument || iframe.contentWindow.document;
-  d.open();
-  d.write(`<!DOCTYPE html><html><head><style>${POKE_CSS}</style></head><body>
-    ${POKE_HTML}
-    ${popupHTML}
-    ${withJS ? `<script>${popupScript}\n${lvl.solution}<\/script>` : ''}
-  </body></html>`);
-  d.close();
+  const fullCSS = POKE_CSS.replace(
+    "url('Pokemon Kiddy Ding.ttf')",
+    `url('${fontUrl}')`
+  ) + popupCSS;
+
+  const doc = outputIframe.contentDocument || outputIframe.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>${fullCSS}</style>
+</head>
+<body>
+  ${POKE_HTML}
+  ${popupHTML}
+  ${withJS ? `<script>\n${popupHelper}\n\n${lvl.solution}\n<\/script>` : ''}
+</body>
+</html>`);
+  doc.close();
 }
 
-// ── SOLUTION ─────────────────────────────────────────────────────
+// ── SOLUTION ──────────────────────────────────────────────────────
 function openSol() {
   solCode.textContent = POKE_LEVELS[cur].solution;
   solOverlay.classList.add('open');
 }
-document.getElementById('close-sol').addEventListener('click', () => solOverlay.classList.remove('open'));
-solOverlay.addEventListener('click', e => { if (e.target === solOverlay) solOverlay.classList.remove('open'); });
-nextBtn.addEventListener('click', () => { successBan.classList.remove('open'); loadLevel(cur + 1); });
+
+document.getElementById('close-sol').addEventListener('click', () => {
+  solOverlay.classList.remove('open');
+});
+
+solOverlay.addEventListener('click', e => {
+  if (e.target === solOverlay) solOverlay.classList.remove('open');
+});
+
+// ── NEXT / CLOSE BANNER ───────────────────────────────────────────
+nextBtn.addEventListener('click', () => {
+  successBan.classList.remove('open');
+  if (cur < POKE_LEVELS.length - 1) loadLevel(cur + 1);
+});
+
 closeBan.addEventListener('click', () => successBan.classList.remove('open'));
 
 // ── TOAST ─────────────────────────────────────────────────────────
-let toastT;
+let toastTimer;
 function showToast(msg, type = '') {
-  toast.textContent = msg; toast.className = 'show ' + type;
-  clearTimeout(toastT); toastT = setTimeout(() => { toast.className = ''; }, 3200);
+  toastEl.textContent = msg;
+  toastEl.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.className = ''; }, 3400);
 }
 
-// ── SYNTAX HIGHLIGHT ─────────────────────────────────────────────
-function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+// ── SYNTAX HIGHLIGHT (minimal) ────────────────────────────────────
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function hlJS(code) {
   let s = esc(code);
-  s = s.replace(/(\/\/[^\n]*)/g,'<span class="cm">$1</span>');
-  s = s.replace(/\b(const|let|var|function|if|else|return|forEach)\b/g,'<span class="kw">$1</span>');
-  s = s.replace(/('([^']*)'|"([^"]*)")/g,'<span class="str">$1</span>');
-  s = s.replace(/\b(\d+)\b/g,'<span class="nm">$1</span>');
+  s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+  s = s.replace(/\b(const|let|var|function|if|else|return|forEach)\b/g, '<span class="kw">$1</span>');
+  s = s.replace(/('([^']*)'|"([^"]*)")/g, '<span class="str">$1</span>');
+  s = s.replace(/\b(\d+)\b/g, '<span class="nm">$1</span>');
   return s;
 }
