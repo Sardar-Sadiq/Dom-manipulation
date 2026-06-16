@@ -7,13 +7,13 @@
   --surface3: #EFEFEB;
   --border: #E8E8E3;
   --border-dark: #D4D4CE;
-  --accent: #16A37F;
-  --accent-bg: #F0FDF9;
-  --accent-border: #A7F3D0;
+  --accent: #E3000B;
+  --accent-bg: #FFF1F2;
+  --accent-border: #FECDD3;
   --amber: #B45309;
   --amber-bg: #FFFBEB;
   --amber-border: #FDE68A;
-  --red: #DC2626;
+  --red: #B0000A;
   --red-bg: #FEF2F2;
   --red-border: #FECACA;
   --blue: #2563EB;
@@ -43,9 +43,22 @@ html, body { height: 100%; background: var(--bg); color: var(--text-primary); fo
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-icon {
-  width: 28px; height: 28px; background: var(--text-primary); border-radius: 6px;
-  display: grid; place-items: center; font-family: var(--font-code);
-  font-size: 11px; font-weight: 500; color: #fff; letter-spacing: -0.5px;
+  width: 26px; height: 26px;
+  background: var(--bg);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 0 1.5px var(--border-dark);
+}
+.brand-icon::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+  background: var(--accent);
+}
+.brand-icon::after {
+  content: ''; position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px; height: 7px; background: var(--bg);
+  border: 1.5px solid var(--text-primary); border-radius: 50%; z-index: 2;
 }
 .brand-name { font-size: 15px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.02em; }
 .brand-name span { color: var(--accent); }
@@ -121,7 +134,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text-primary); fo
 .hint-code {
   background: var(--surface2); border: 1px solid var(--border);
   border-radius: var(--radius-sm); padding: 6px 10px;
-  font-family: var(--font-code); font-size: 11px; color: #16A37F;
+  font-family: var(--font-code); font-size: 11px; color: var(--accent);
   margin-top: 5px; overflow-x: auto; white-space: pre;
 }
 .hint-label { font-size: 11.5px; font-weight: 500; color: var(--text-primary); margin-top: 8px; }

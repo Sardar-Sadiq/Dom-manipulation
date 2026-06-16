@@ -54,7 +54,7 @@ body {
 .poke-char {
   font-family: 'PokemonKiddyDing', serif;
   font-size: 90px; line-height: 1;
-  color: #E3000B;
+  color: #111;
   margin-bottom: 8px;
   transition: all .3s;
   display: block;
