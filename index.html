@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOM Quest — Learn DOM Manipulation Step by Step</title>
+  <meta name="description" content="15 interactive fill-in-the-blank levels to master JavaScript DOM manipulation from scratch.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome">
+  <h1>Master the <em>DOM</em><br>by building things.</h1>
+  <p>15 hands-on levels — fill in the blanks, run the code, see it live. Zero setup required.</p>
+  <div class="w-cards">
+    <div class="w-card hi">L1–5 · Beginner</div>
+    <div class="w-card">L6–10 · Intermediate</div>
+    <div class="w-card">L11–15 · Advanced</div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+    <button id="start-btn">Start Learning</button>
+    <a href="pokemon.html" class="w-link">Pokemon Game &rarr;</a>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="brand">
+    <div class="brand-icon">&lt;/&gt;</div>
+    <div class="brand-name">DOM <span>Quest</span></div>
+  </div>
+  <nav class="header-nav">
+    <a href="index.html" class="active">DOM Levels</a>
+    <a href="pokemon.html">Pokemon Game</a>
+  </nav>
+</header>
+
+<!-- PROGRESS -->
+<div id="progress-wrap"><div id="progress-bar" style="width:0%"></div></div>
+
+<!-- LEVEL BAR -->
+<div id="level-bar">
+  <button class="level-btn active" data-level="0"><span class="level-num">01</span> getElementById</button>
+  <button class="level-btn locked" data-level="1"><span class="level-num">02</span> innerText</button>
+  <button class="level-btn locked" data-level="2"><span class="level-num">03</span> style</button>
+  <button class="level-btn locked" data-level="3"><span class="level-num">04</span> classList.add</button>
+  <button class="level-btn locked" data-level="4"><span class="level-num">05</span> toggle</button>
+  <button class="level-btn locked" data-level="5"><span class="level-num">06</span> createElement</button>
+  <button class="level-btn locked" data-level="6"><span class="level-num">07</span> removeChild</button>
+  <button class="level-btn locked" data-level="7"><span class="level-num">08</span> querySelector</button>
+  <button class="level-btn locked" data-level="8"><span class="level-num">09</span> .value</button>
+  <button class="level-btn locked" data-level="9"><span class="level-num">10</span> input event</button>
+  <button class="level-btn locked" data-level="10"><span class="level-num">11</span> setAttribute</button>
+  <button class="level-btn locked" data-level="11"><span class="level-num">12</span> parentElement</button>
+  <button class="level-btn locked" data-level="12"><span class="level-num">13</span> mouseover</button>
+  <button class="level-btn locked" data-level="13"><span class="level-num">14</span> cloneNode</button>
+  <button class="level-btn locked" data-level="14"><span class="level-num">15</span> Todo App</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- INFO PANEL -->
+  <div id="info-panel">
+    <div class="panel-header" id="panel-head"></div>
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+
+  <!-- WORKSPACE: code + output side by side -->
+  <div id="workspace">
+
+    <!-- CODE EDITOR -->
+    <div id="code-editor">
+      <div id="tab-bar">
+        <button class="code-tab t-html" data-tab="html"><span class="tdot"></span>index.html</button>
+        <button class="code-tab t-css"  data-tab="css"><span class="tdot"></span>style.css</button>
+        <button class="code-tab t-js active" data-tab="js"><span class="tdot"></span>script.js</button>
+        <div class="tab-actions">
+          <button id="run-btn">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run Code
+          </button>
+        </div>
+      </div>
+      <div id="code-area">
+        <div class="tab-pane" id="pane-html"></div>
+        <div class="tab-pane" id="pane-css"></div>
+        <div class="tab-pane active" id="pane-js"></div>
+      </div>
+    </div>
+
+    <!-- OUTPUT PANEL (right of code) -->
+    <div id="output-panel">
+      <div id="output-header">
+        <div class="live-dot"></div>
+        Live Output
+      </div>
+      <div id="output-frame">
+        <iframe id="output-iframe" title="Live Output"></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS BANNER -->
+<div id="success-banner">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span></span>
+  <button id="close-banner">Dismiss</button>
+  <button id="next-btn">Next Level &rarr;</button>
+</div>
+
+<!-- SOLUTION OVERLAY -->
+<div id="sol-overlay">
+  <div id="sol-modal">
+    <div class="modal-head">
+      <div class="modal-title">Solution — Study each line</div>
+      <button class="modal-close" id="close-sol">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">Understand the solution before moving on. Don't just copy — try to re-type it yourself.</p>
+      <pre id="sol-code"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="levels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

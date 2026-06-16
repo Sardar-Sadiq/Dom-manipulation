@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokemon DOM Game — DOM Quest</title>
+  <meta name="description" content="Master DOM manipulation by building the Pokemon Evolution game step by step across 6 guided levels.">
+  <link rel="stylesheet" href="pokemon-style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header id="header">
+  <div class="brand">
+    <div class="brand-icon">&lt;/&gt;</div>
+    <div class="brand-name">DOM <span>Quest · Pokemon</span></div>
+  </div>
+  <nav class="header-nav">
+    <a href="index.html">DOM Levels</a>
+    <a href="pokemon.html" class="active">Pokemon Game</a>
+  </nav>
+</header>
+
+<!-- PROGRESS -->
+<div id="progress-wrap"><div id="progress-bar" style="width:0%"></div></div>
+
+<!-- LEVEL BAR -->
+<div id="level-bar">
+  <button class="level-btn active" data-level="0">
+    <span class="level-num">01</span> Select &amp; Listen
+  </button>
+  <button class="level-btn locked" data-level="1">
+    <span class="level-num">02</span> Update HP Text
+  </button>
+  <button class="level-btn locked" data-level="2">
+    <span class="level-num">03</span> Health Bar
+  </button>
+  <button class="level-btn locked" data-level="3">
+    <span class="level-num">04</span> Evolution Check
+  </button>
+  <button class="level-btn locked" data-level="4">
+    <span class="level-num">05</span> Change Image
+  </button>
+  <button class="level-btn locked" data-level="5">
+    <span class="level-num">06</span> Full Game + Popup
+  </button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- INFO PANEL -->
+  <div id="info-panel">
+    <div class="panel-header" id="panel-head"></div>
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+
+  <!-- WORKSPACE -->
+  <div id="workspace">
+
+    <!-- CODE EDITOR (JS only for Pokemon) -->
+    <div id="code-editor">
+      <div id="tab-bar">
+        <button class="code-tab t-js active" data-tab="js">
+          <span class="tdot"></span> script.js
+        </button>
+        <div class="tab-actions">
+          <button id="run-btn">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run Code
+          </button>
+        </div>
+      </div>
+      <div id="code-area">
+        <div class="tab-pane active" id="pane-js"></div>
+      </div>
+    </div>
+
+    <!-- OUTPUT PANEL -->
+    <div id="output-panel">
+      <div id="output-header">
+        <div class="live-dot"></div>
+        Live Output
+      </div>
+      <div id="output-frame">
+        <iframe id="output-iframe" title="Pokemon Game Output"></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EVOLUTION POPUP (triggered from engine, lives in iframe for L6) -->
+<div id="evo-popup">
+  <img class="evo-img" id="evo-img" src="" alt="Evolved Pokemon">
+  <div class="evo-title" id="evo-title">Evolution!</div>
+  <div class="evo-msg" id="evo-msg">Your Pokemon evolved!</div>
+  <button class="evo-close" onclick="document.getElementById('evo-popup').classList.remove('open')">Awesome!</button>
+</div>
+
+<!-- SUCCESS BANNER -->
+<div id="success-banner">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+  <span></span>
+  <button id="close-banner">Dismiss</button>
+  <button id="next-btn">Next Level &rarr;</button>
+</div>
+
+<!-- SOLUTION OVERLAY -->
+<div id="sol-overlay">
+  <div id="sol-modal">
+    <div class="modal-head">
+      <div class="modal-title">Solution — read before copying!</div>
+      <button class="modal-close" id="close-sol">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">Study the solution. Can you explain every line?</p>
+      <pre id="sol-code"></pre>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="pokemon-levels.js"></script>
+<script src="pokemon-app.js"></script>
+</body>
+</html>
