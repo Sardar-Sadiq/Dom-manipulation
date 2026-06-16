@@ -58,9 +58,15 @@
   <!-- WORKSPACE -->
   <div id="workspace">
 
-    <!-- CODE EDITOR (JS only for Pokemon) -->
+    <!-- CODE EDITOR -->
     <div id="code-editor">
       <div id="tab-bar">
+        <button class="code-tab t-html" data-tab="html">
+          <span class="tdot"></span> pokemon.html
+        </button>
+        <button class="code-tab t-css" data-tab="css">
+          <span class="tdot"></span> style.css
+        </button>
         <button class="code-tab t-js active" data-tab="js">
           <span class="tdot"></span> script.js
         </button>
@@ -72,6 +78,8 @@
         </div>
       </div>
       <div id="code-area">
+        <div class="tab-pane" id="pane-html"></div>
+        <div class="tab-pane" id="pane-css"></div>
         <div class="tab-pane active" id="pane-js"></div>
       </div>
     </div>

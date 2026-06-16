@@ -16,9 +16,21 @@ const successBan  = document.getElementById('success-banner');
 const nextBtn     = document.getElementById('next-btn');
 const closeBan    = document.getElementById('close-banner');
 const progressBar = document.getElementById('progress-bar');
+const tabBtns      = document.querySelectorAll('.code-tab');
+const tabPanes     = document.querySelectorAll('.tab-pane');
 
 // ── INIT ──────────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => loadLevel(0));
+
+// ── TABS ──────────────────────────────────────────────────────────
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    tabPanes.forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+  });
+});
 
 // ── LEVEL BUTTONS ─────────────────────────────────────────────────
 levelBtns.forEach((btn, i) => {
@@ -48,7 +60,15 @@ function loadLevel(idx) {
   successBan.classList.remove('open');
 
   renderInfo(lvl);
+  renderHTML();
+  renderCSS();
   renderJS(lvl);
+
+  // Switch to JS tab
+  tabBtns.forEach(b => b.classList.remove('active'));
+  tabPanes.forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-tab="js"]').classList.add('active');
+  document.getElementById('pane-js').classList.add('active');
 
   // Show base HTML/CSS preview (no JS yet)
   setTimeout(() => renderPreview(lvl, false), 80);
@@ -106,7 +126,15 @@ function updateDots() {
   if (s) s.style.display = attempts >= MAX_ATT ? 'block' : 'none';
 }
 
-// ── RENDER JS TAB ─────────────────────────────────────────────────
+// ── RENDER TABS ───────────────────────────────────────────────────
+function renderHTML() {
+  document.getElementById('pane-html').innerHTML =
+    `<div class="ro-code">${hlHTML(POKE_HTML)}</div>`;
+}
+function renderCSS() {
+  document.getElementById('pane-css').innerHTML =
+    `<div class="ro-code">${hlCSS(POKE_CSS)}</div>`;
+}
 function renderJS(lvl) {
   let html = '<div class="code-view">';
   lvl.blanks.forEach(b => {
@@ -305,9 +333,33 @@ function esc(s) {
 
 function hlJS(code) {
   let s = esc(code);
-  s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
-  s = s.replace(/\b(const|let|var|function|if|else|return|forEach)\b/g, '<span class="kw">$1</span>');
-  s = s.replace(/('([^']*)'|"([^"]*)")/g, '<span class="str">$1</span>');
-  s = s.replace(/\b(\d+)\b/g, '<span class="nm">$1</span>');
+  s = s.replace(/('([^']*)'|"([^"]*)")/g, '___STR___$1___ENDSTR___');
+  s = s.replace(/(\/\/[^\n]*)/g, '___CM___$1___ENDCM___');
+  s = s.replace(/\b(const|let|var|function|if|else|return|forEach)\b/g, '___KW___$1___ENDKW___');
+  s = s.replace(/\b(\d+)\b/g, '___NM___$1___ENDNM___');
+  s = s.replace(/___STR___(.*?)___ENDSTR___/g, '<span class="str">$1</span>');
+  s = s.replace(/___CM___(.*?)___ENDCM___/g, '<span class="cm">$1</span>');
+  s = s.replace(/___KW___(.*?)___ENDKW___/g, '<span class="kw">$1</span>');
+  s = s.replace(/___NM___(.*?)___ENDNM___/g, '<span class="nm">$1</span>');
+  return s;
+}
+
+function hlHTML(code) {
+  let s = esc(code);
+  s = s.replace(/("([^"]*)")/g, '___VL___$1___ENDVL___');
+  s = s.replace(/ ([\w-]+)=/g,' ___AT___$1___ENDAT___=');
+  s = s.replace(/(&lt;\/?)([\w]+)/g,'$1___TG___$2___ENDTG___');
+  s = s.replace(/___VL___(.*?)___ENDVL___/g, '<span class="vl">$1</span>');
+  s = s.replace(/___AT___(.*?)___ENDAT___/g, '<span class="at">$1</span>');
+  s = s.replace(/___TG___(.*?)___ENDTG___/g, '<span class="tg">$1</span>');
+  return s;
+}
+
+function hlCSS(code) {
+  let s = esc(code);
+  s = s.replace(/([\w-]+)\s*:/g,'___AT___$1___ENDAT___:');
+  s = s.replace(/#[\w]+/g, m => `___NM___${m}___ENDNM___`);
+  s = s.replace(/___AT___(.*?)___ENDAT___/g, '<span class="at">$1</span>');
+  s = s.replace(/___NM___(.*?)___ENDNM___/g, '<span class="nm">$1</span>');
   return s;
 }

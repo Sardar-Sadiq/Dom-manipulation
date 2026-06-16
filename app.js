@@ -220,22 +220,31 @@ function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 function hlJS(code) {
   let s = esc(code);
-  s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
-  s = s.replace(/\b(const|let|var|function|if|else|return|forEach|new|this)\b/g, '<span class="kw">$1</span>');
-  s = s.replace(/('([^']*)'|"([^"]*)")/g, '<span class="str">$1</span>');
-  s = s.replace(/\b(\d+)\b/g, '<span class="nm">$1</span>');
+  s = s.replace(/('([^']*)'|"([^"]*)")/g, '___STR___$1___ENDSTR___');
+  s = s.replace(/(\/\/[^\n]*)/g, '___CM___$1___ENDCM___');
+  s = s.replace(/\b(const|let|var|function|if|else|return|forEach|new|this)\b/g, '___KW___$1___ENDKW___');
+  s = s.replace(/\b(\d+)\b/g, '___NM___$1___ENDNM___');
+  s = s.replace(/___STR___(.*?)___ENDSTR___/g, '<span class="str">$1</span>');
+  s = s.replace(/___CM___(.*?)___ENDCM___/g, '<span class="cm">$1</span>');
+  s = s.replace(/___KW___(.*?)___ENDKW___/g, '<span class="kw">$1</span>');
+  s = s.replace(/___NM___(.*?)___ENDNM___/g, '<span class="nm">$1</span>');
   return s;
 }
 function hlHTML(code) {
   let s = esc(code);
-  s = s.replace(/(&lt;\/?)([\w]+)/g,'$1<span class="tg">$2</span>');
-  s = s.replace(/ ([\w-]+)=/g,' <span class="at">$1</span>=');
-  s = s.replace(/("([^"]*)")/g,'<span class="vl">$1</span>');
+  s = s.replace(/("([^"]*)")/g, '___VL___$1___ENDVL___');
+  s = s.replace(/ ([\w-]+)=/g,' ___AT___$1___ENDAT___=');
+  s = s.replace(/(&lt;\/?)([\w]+)/g,'$1___TG___$2___ENDTG___');
+  s = s.replace(/___VL___(.*?)___ENDVL___/g, '<span class="vl">$1</span>');
+  s = s.replace(/___AT___(.*?)___ENDAT___/g, '<span class="at">$1</span>');
+  s = s.replace(/___TG___(.*?)___ENDTG___/g, '<span class="tg">$1</span>');
   return s;
 }
 function hlCSS(code) {
   let s = esc(code);
-  s = s.replace(/([\w-]+)\s*:/g,'<span class="at">$1</span>:');
-  s = s.replace(/#[\w]+/g, m=>`<span class="nm">${m}</span>`);
+  s = s.replace(/([\w-]+)\s*:/g,'___AT___$1___ENDAT___:');
+  s = s.replace(/#[\w]+/g, m => `___NM___${m}___ENDNM___`);
+  s = s.replace(/___AT___(.*?)___ENDAT___/g, '<span class="at">$1</span>');
+  s = s.replace(/___NM___(.*?)___ENDNM___/g, '<span class="nm">$1</span>');
   return s;
 }
